@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Телефон по себе</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&display=swap">
+<style>
+/* тёмная шапка, на неё заезжают цветные плитки задач, ниже каталог; у каждой задачи свой цвет */
+:root {
+  color-scheme: light;
+  --bg: #f4f5f8;
+  --card: #ffffff;
+  --text: #171b26;
+  --muted: #6a7182;
+  --line: #e4e6ec;
+  --ink: #141b2d;
+  --on-ink: #ffffff;
+  --on-ink-muted: #b4bccd;
+  --accent: #2a4fd0;
+  --font: "Golos Text", "Segoe UI", Arial, sans-serif;
+  --shadow: 0 1px 2px rgba(20,27,45,.06), 0 6px 18px rgba(20,27,45,.07);
+  --shadow-up: 0 2px 4px rgba(20,27,45,.08), 0 14px 30px rgba(20,27,45,.13);
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font); font-size: 15px; line-height: 1.45; color: var(--text); background: var(--bg); }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--accent); }
+.wrap { max-width: 1100px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+.hero { background: var(--ink); color: var(--on-ink); margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); }
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 20px; padding-top: 18px; }
+.top button { background: none; border: 0; padding: 4px 0; color: var(--on-ink); }
+.logo { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; }
+.logo i { display: block; width: 18px; height: 28px; border: 2px solid var(--on-ink); border-radius: 5px; position: relative; }
+.logo i::after { content: ""; position: absolute; left: 4px; right: 4px; bottom: 3px; height: 2px; background: var(--on-ink); }
+nav { display: flex; gap: 22px; }
+nav button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.lead { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-top: 28px; padding-bottom: 78px; }
+.lead > div { min-width: 0; }
+h1 { font-size: clamp(30px, 5vw, 50px); line-height: 1.08; font-weight: 800; letter-spacing: -.02em; margin: 0 0 14px; text-wrap: balance; }
+.lead p { margin: 0; font-size: 17px; color: var(--on-ink-muted); max-width: 44ch; }
+.fan { display: flex; align-items: flex-end; flex: none; padding-right: 20px; }
+.fan svg:nth-child(1) { transform: rotate(-10deg) translate(22px, 6px); }
+.fan svg:nth-child(2) { position: relative; z-index: 1; }
+.fan svg:nth-child(3) { transform: rotate(10deg) translate(-22px, 6px); }
+
+.tasks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: -46px; position: relative; }
+.task { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 14px; min-width: 0; padding: 18px 16px; text-align: left; background: var(--card); border: 0; border-radius: 16px; box-shadow: var(--shadow); transition: transform .15s, box-shadow .15s, background-color .15s; }
+.task:hover { transform: translateY(-3px); box-shadow: var(--shadow-up); }
+.task .ico { grid-row: span 2; display: flex; align-items: center; justify-content: center; width: 50px; height: 50px; border-radius: 50%; background: color-mix(in srgb, var(--c) 13%, white); color: var(--c); }
+.task svg { width: 27px; height: 27px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.task b { font-size: 16px; font-weight: 700; line-height: 1.2; }
+.task small { font-size: 13px; color: var(--muted); }
+.task[aria-pressed="true"] { background: var(--c); color: #fff; }
+.task[aria-pressed="true"] small { color: #fff; }
+.task[aria-pressed="true"] .ico { background: #fff; }
+
+h2 { font-size: 28px; font-weight: 800; letter-spacing: -.01em; margin: 40px 0 2px; scroll-margin-top: 12px; }
+.rule { color: var(--muted); }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 16px 0 18px; }
+.group { display: flex; flex-wrap: wrap; gap: 6px; }
+.group button { padding: 8px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 99px; font-size: 14px; }
+.group button:hover { border-color: var(--muted); }
+.group button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+.bar select { padding: 8px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 99px; font-size: 14px; }
+.count { color: var(--muted); font-size: 13px; margin-left: auto; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.card { display: flex; flex-direction: column; min-width: 0; background: var(--card); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); transition: transform .15s, box-shadow .15s; animation: up .25s ease-out; }
+.card:hover { transform: translateY(-4px); box-shadow: var(--shadow-up); }
+@keyframes up { from { opacity: .3; transform: translateY(10px); } }
+.pic { position: relative; height: 226px; padding-top: 30px; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--c) 10%, white); }
+.pic svg { filter: drop-shadow(0 8px 10px rgba(20,27,45,.22)); }
+.badge { position: absolute; z-index: 1; left: 0; top: 10px; padding: 4px 12px 4px 14px; border-radius: 0 99px 99px 0; background: var(--b); color: #fff; font-size: 12px; font-weight: 700; }
+.body { display: flex; flex-direction: column; flex: 1; padding: 16px; }
+h3 { font-size: 17px; font-weight: 700; line-height: 1.25; margin: 0; }
+.memory { color: var(--muted); font-size: 13px; }
+.specs { display: grid; grid-template-columns: repeat(3, 1fr); margin: 14px 0; border-block: 1px solid var(--line); }
+.specs div { min-width: 0; padding: 8px 2px; text-align: center; }
+.specs div + div { border-left: 1px solid var(--line); }
+.specs b { display: block; font-size: 15px; font-variant-numeric: tabular-nums; }
+.specs span { font-size: 11px; color: var(--muted); }
+.why { margin: 0 0 14px; }
+.price { margin-top: auto; font-size: 25px; font-weight: 800; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.shop { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+details { border-top: 1px solid var(--line); padding-top: 10px; }
+summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: 14px; }
+dl { margin: 10px 0 0; font-size: 13px; }
+dt { color: var(--muted); }
+dd { margin: 0 0 7px; }
+.empty { grid-column: 1 / -1; background: var(--card); padding: 30px; border-radius: 14px; text-align: center; }
+
+footer { background: var(--ink); color: var(--on-ink-muted); margin-top: 56px; scroll-margin-top: 0; }
+footer .wrap { padding-block: 30px 36px; }
+footer h2 { color: var(--on-ink); font-size: 20px; margin: 0 0 10px; }
+footer p { max-width: 70ch; margin: 0 0 10px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.hero .top :focus-visible { outline-color: var(--on-ink); }
+@media (max-width: 920px) { .tasks { grid-template-columns: repeat(2, 1fr); } .fan { display: none; } }
+@media (max-width: 520px) {
+  .task { grid-template-columns: 1fr; justify-items: start; padding: 14px; }
+  .task .ico { grid-row: auto; margin-bottom: 8px; width: 44px; height: 44px; }
+  .count { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap top">
+    <button type="button" class="logo" id="home"><i></i>Телефон по себе</button>
+    <nav>
+      <button type="button" id="toTasks">Подбор</button>
+      <button type="button" id="toAbout">О проекте</button>
+    </nav>
+  </div>
+  <div class="wrap lead">
+    <div>
+      <h1>Для чего нужен телефон?</h1>
+      <p>Нажмите на свою задачу и посмотрите подходящие модели с ценами в рублях.</p>
+    </div>
+    <div class="fan" id="fan" aria-hidden="true"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="tasks" id="tasks"></div>
+
+  <h2 id="title">Все телефоны</h2>
+  <div class="rule" id="rule"></div>
+  <div class="bar">
+    <div class="group" id="budget" role="group" aria-label="Цена">
+      <button type="button" data-value="0">Любая цена</button>
+      <button type="button" data-value="20000">до 20 000</button>
+      <button type="button" data-value="30000">до 30 000</button>
+      <button type="button" data-value="50000">до 50 000</button>
+      <button type="button" data-value="100000">до 100 000</button>
+    </div>
+    <div class="group" id="os" role="group" aria-label="Система">
+      <button type="button" data-value="any">Все</button>
+      <button type="button" data-value="android">Android</button>
+      <button type="button" data-value="ios">iPhone</button>
+    </div>
+    <select id="sort" aria-label="Порядок">
+      <option value="best">Сначала лучшие</option>
+      <option value="cheap">Сначала дешёвые</option>
+      <option value="expensive">Сначала дорогие</option>
+    </select>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="cards" id="cards"></div>
+</main>
+
+<footer id="about">
+  <div class="wrap">
+    <h2>О проекте</h2>
+    <p>Выбрать телефон трудно, особенно если не разбираешься в характеристиках. Здесь достаточно нажать на свою задачу. Три лучшие модели отмечены.</p>
+    <p>Порядок считается по баллам, которые мы ставим по характеристикам. Это упрощённая оценка, а не тесты.</p>
+    <p>Цены взяты из обзоров recomixtech.com и palert.ru за конец ноября и начало декабря 2026 года, характеристики с сайтов производителей и из справочников. Перед покупкой проверьте цену в магазине. Персональные данные сайт не собирает.</p>
+    <p>Учебный проект групп 2ИСП3 и 2ССА1: Васильев Денис, Тарарычкин Даниил, Артемий Смирнов, Азамат Джумаев, Максим Маурин.</p>
+  </div>
+</footer>
+
+<script>
+var PHONES = [{"name": "Xiaomi Redmi 17", "os": "android", "price": 14990, "shop": "BigGeek", "price_date": "06.12.2026", "price_url": "https://recomixtech.com/luchshie-smartfony-do-20000-rublej-dekabr-2026/", "screen": 6.9, "screen_type": "IPS", "hz": 120, "chip": "Helio G91 Ultra", "chip_level": 1, "camera_mp": 50, "ois": 0, "tele": 0, "battery": 7500, "video_hours": null, "ram": 4, "storage": 128, "spec_url": "https://www.neoteo.com/en/xiaomi/redmi-17-4g"}, {"name": "Samsung Galaxy A17", "os": "android", "price": 16190, "shop": "BigGeek", "price_date": "06.12.2026", "price_url": "https://recomixtech.com/luchshie-smartfony-do-20000-rublej-dekabr-2026/", "screen": 6.7, "screen_type": "AMOLED", "hz": 90, "chip": "Helio G99", "chip_level": 2, "camera_mp": 50, "ois": 1, "tele": 0, "battery": 5000, "video_hours": null, "ram": 4, "storage": 128, "spec_url": "https://m.gsmarena.com/samsung_galaxy_a17_4g-ampp-14157.php"}, {"name": "realme C85", "os": "android", "price": 16990, "shop": "BigGeek", "price_date": "06.12.2026", "price_url": "https://recomixtech.com/luchshie-smartfony-do-20000-rublej-dekabr-2026/", "screen": 6.8, "screen_type": "LCD", "hz": 144, "chip": "Snapdragon 685", "chip_level": 1, "camera_mp": 50, "ois": 0, "tele": 0, "battery": 7000, "video_hours": null, "ram": 6, "storage": 128, "spec_url": "https://www.realme.com/mea-en/realme-c85/specs"}, {"name": "Xiaomi Redmi Note 17", "os": "android", "price": 17490, "shop": "BigGeek", "price_date": "06.12.2026", "price_url": "https://recomixtech.com/luchshie-smartfony-do-20000-rublej-dekabr-2026/", "screen": 6.99, "screen_type": "AMOLED", "hz": 120, "chip": "Snapdragon 6s 4G Gen 2", "chip_level": 1, "camera_mp": 50, "ois": 0, "tele": 0, "battery": 7700, "video_hours": null, "ram": 4, "storage": 128, "spec_url": "https://www.mi.com/global/product/redmi-note-17/specs/"}, {"name": "realme C85 Pro", "os": "android", "price": 17990, "shop": "BigGeek", "price_date": "06.12.2026", "price_url": "https://recomixtech.com/luchshie-smartfony-do-20000-rublej-dekabr-2026/", "screen": 6.8, "screen_type": "AMOLED", "hz": 120, "chip": "Snapdragon 685", "chip_level": 1, "camera_mp": 50, "ois": 0, "tele": 0, "battery": 7000, "video_hours": null, "ram": 6, "storage": 128, "spec_url": "https://www.realme.com/mea-en/realme-c85-pro/specs"}, {"name": "POCO X8", "os": "android", "price": 21990, "shop": "BigGeek", "price_date": "04.12.2026", "price_url": "https://recomixtech.com/luchshie-smartfony-do-30000-rublej-dekabr-2026/", "screen": 6.83, "screen_type": "AMOLED", "hz": 120, "chip": "Snapdragon 6s Gen 4", "chip_level": 2, "camera_mp": 50, "ois": 1, "tele": 0, "battery": 8340, "video_hours": null, "ram": 6, "storage": 128, "spec_url": "https://www.gsmarena.com/poco_x8_is_official_with_an_8340_mah_battery_and_the_snapdragon_6s_gen_4_soc-news-74434.php"}, {"name": "Samsung Galaxy A37 5G", "os": "android", "price": 25490, "shop": "BigGeek", "price_date": "04.12.2026", "price_url": "https://recomixtech.com/luchshie-smartfony-do-30000-rublej-dekabr-2026/", "screen": 6.7, "screen_type": "AMOLED", "hz": 120, "chip": "Exynos 1480", "chip_level": 2, "camera_mp": 50, "ois": 1, "tele": 0, "battery": 5000, "video_hours": null, "ram": 6, "storage": 128, "spec_url": "https://m.gsmarena.com/samsung_galaxy_a37-ampp-14378.php"}, {"name": "TECNO Camon 50", "os": "android", "price": 25800, "shop": "Ситилинк", "price_date": "21-26.11.2026", "price_url": "https://palert.ru/blog/sravnenie-cen-smartfonov/", "screen": 6.78, "screen_type": "AMOLED", "hz": 144, "chip": "Helio G200 Ultimate", "chip_level": 2, "camera_mp": 50, "ois": 1, "tele": 0, "battery": 6150, "video_hours": null, "ram": 8, "storage": 256, "spec_url": "https://m.gsmarena.com/tecno_camon_50_4g-ampp-14501.php"}, {"name": "POCO M8 Pro 5G", "os": "android", "price": 26190, "shop": "BigGeek", "price_date": "04.12.2026", "price_url": "https://recomixtech.com/luchshie-smartfony-do-30000-rublej-dekabr-2026/", "screen": 6.83, "screen_type": "AMOLED", "hz": 120, "chip": "Snapdragon 7s Gen 4", "chip_level": 3, "camera_mp": 50, "ois": 1, "tele": 0, "battery": 6500, "video_hours": null, "ram": 8, "storage": 256, "spec_url": "https://www.mi.com/uk/product/poco-m8-pro-5g/specs/"}, {"name": "HONOR 600 Lite", "os": "android", "price": 27590, "shop": "BigGeek", "price_date": "04.12.2026", "price_url": "https://recomixtech.com/luchshie-smartfony-do-30000-rublej-dekabr-2026/", "screen": 6.6, "screen_type": "AMOLED", "hz": 120, "chip": "Dimensity 7100 Elite", "chip_level": 2, "camera_mp": 108, "ois": 0, "tele": 0, "battery": 6520, "video_hours": null, "ram": 8, "storage": 256, "spec_url": "https://honor.com/global/phones/honor-600-lite"}, {"name": "Samsung Galaxy A57 5G", "os": "android", "price": 40700, "shop": "DNS", "price_date": "21-26.11.2026", "price_url": "https://palert.ru/blog/sravnenie-cen-smartfonov/", "screen": 6.7, "screen_type": "AMOLED", "hz": 120, "chip": "Exynos 1680", "chip_level": 3, "camera_mp": 50, "ois": 1, "tele": 0, "battery": 5000, "video_hours": null, "ram": 8, "storage": 256, "spec_url": "https://www.gsmarena.com/samsung_galaxy_a57-review-2950.php"}, {"name": "POCO X8 Pro", "os": "android", "price": 44800, "shop": "DNS", "price_date": "21-26.11.2026", "price_url": "https://palert.ru/blog/sravnenie-cen-smartfonov/", "screen": 6.59, "screen_type": "AMOLED", "hz": 120, "chip": "Dimensity 8500-Ultra", "chip_level": 4, "camera_mp": 50, "ois": 1, "tele": 0, "battery": 6500, "video_hours": null, "ram": 12, "storage": 512, "spec_url": "https://www.mi.com/global/product/poco-x8-pro/specs/"}, {"name": "Samsung Galaxy S26", "os": "android", "price": 65000, "shop": "DNS", "price_date": "21-26.11.2026", "price_url": "https://palert.ru/blog/sravnenie-cen-smartfonov/", "screen": 6.3, "screen_type": "AMOLED", "hz": 120, "chip": "Exynos 2600", "chip_level": 5, "camera_mp": 50, "ois": 1, "tele": 1, "battery": 4300, "video_hours": null, "ram": 12, "storage": 256, "spec_url": "https://m.gsmarena.com/samsung_galaxy_s26-ampp-14456.php"}, {"name": "Apple iPhone 16", "os": "ios", "price": 70400, "shop": "Wildberries", "price_date": "21-26.11.2026", "price_url": "https://palert.ru/blog/sravnenie-cen-smartfonov/", "screen": 6.1, "screen_type": "OLED", "hz": 60, "chip": "Apple A18", "chip_level": 5, "camera_mp": 48, "ois": 1, "tele": 0, "battery": null, "video_hours": 22, "ram": null, "storage": 128, "spec_url": "https://www.apple.com/za/iphone-16/specs/"}, {"name": "Apple iPhone 17", "os": "ios", "price": 89000, "shop": "Wildberries", "price_date": "21-26.11.2026", "price_url": "https://palert.ru/blog/sravnenie-cen-smartfonov/", "screen": 6.3, "screen_type": "OLED", "hz": 120, "chip": "Apple A19", "chip_level": 5, "camera_mp": 48, "ois": 1, "tele": 0, "battery": null, "video_hours": 30, "ram": null, "storage": 256, "spec_url": "https://www.apple.com/kz/iphone-17/specs/"}, {"name": "HONOR Magic8 Pro", "os": "android", "price": 96600, "shop": "Яндекс Маркет", "price_date": "21-26.11.2026", "price_url": "https://palert.ru/blog/sravnenie-cen-smartfonov/", "screen": 6.71, "screen_type": "OLED", "hz": 120, "chip": "Snapdragon 8 Elite Gen 5", "chip_level": 5, "camera_mp": 50, "ois": 1, "tele": 1, "battery": 7100, "video_hours": null, "ram": 12, "storage": 512, "spec_url": "https://m.gsmarena.com/honor_magic8_pro-ampp-14231.php"}, {"name": "Samsung Galaxy S26 Ultra", "os": "android", "price": 101000, "shop": "DNS", "price_date": "21-26.11.2026", "price_url": "https://palert.ru/blog/sravnenie-cen-smartfonov/", "screen": 6.9, "screen_type": "AMOLED", "hz": 120, "chip": "Snapdragon 8 Elite Gen 5", "chip_level": 5, "camera_mp": 200, "ois": 1, "tele": 1, "battery": 5000, "video_hours": null, "ram": 12, "storage": 256, "spec_url": "https://fi.google.com/about/phones/samsung-galaxy-s26-ultra-specs"}, {"name": "Apple iPhone 18 Pro", "os": "ios", "price": 145000, "shop": "DNS", "price_date": "21-26.11.2026", "price_url": "https://palert.ru/blog/sravnenie-cen-smartfonov/", "screen": 6.3, "screen_type": "OLED", "hz": 120, "chip": "Apple A20 Pro", "chip_level": 5, "camera_mp": 48, "ois": 1, "tele": 1, "battery": null, "video_hours": 34, "ram": null, "storage": 256, "spec_url": "https://www.apple.com/za/iphone-18-pro/specs/"}];
+
+// баллы
+function cameraScore(p) {
+  return 1 + p.ois + (p.chip_level >= 3 ? 1 : 0) + (p.chip_level === 5 ? 1 : 0) + p.tele;
+}
+function batteryScore(p) {
+  if (p.battery === null) return p.video_hours >= 33 ? 4 : p.video_hours >= 28 ? 3 : 2;
+  return p.battery >= 7000 ? 5 : p.battery >= 6000 ? 4 : p.battery >= 5000 ? 3 : 2;
+}
+function studyScore(p) {
+  return 2 + (p.screen_type === "AMOLED" || p.screen_type === "OLED" ? 1 : 0) +
+    (p.storage >= 256 ? 1 : 0) + (p.os === "ios" || p.ram >= 8 ? 1 : 0);
+}
+function totalScore(p) {
+  return cameraScore(p) + p.chip_level + batteryScore(p) + studyScore(p);
+}
+
+function num(x) { return String(x).replace(".", ","); }
+function rub(x) { return x.toLocaleString("ru-RU") + " ₽"; }
+function accum(p) { return p.battery === null ? "до " + p.video_hours + " часов видео" : "аккумулятор " + p.battery + " мА·ч"; }
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function plural(n) {
+  if (n % 10 === 1 && n % 100 !== 11) return n + " модель";
+  if (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) return n + " модели";
+  return n + " моделей";
+}
+
+var TASKS = {
+  games: {
+    color: "#5a46cf",
+    title: "Для игр", rule: "Телефоны с хорошим или мощным процессором.",
+    icon: '<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10v5M4.5 12.5h5"/><path d="M15.5 11.5h.01M18 14h.01"/>',
+    check: function (p) { return p.chip_level >= 3; },
+    score: function (p) { return p.chip_level; },
+    why: function (p) { return p.chip_level >= 4 ? "Мощный процессор, тяжёлые игры пойдут" : "Хороший процессор, большинство игр пойдёт нормально"; }
+  },
+  camera: {
+    color: "#c93a62",
+    title: "Для фото и видео", rule: "Камера с оптической стабилизацией.",
+    icon: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>',
+    check: function (p) { return p.ois === 1; },
+    score: cameraScore,
+    why: function (p) { return "Камера " + p.camera_mp + " Мп со стабилизацией" + (p.tele ? " и отдельный объектив для приближения" : ""); }
+  },
+  battery: {
+    color: "#1d7f46",
+    title: "Долго без зарядки", rule: "Аккумулятор от 6000 мА·ч, у iPhone от 33 часов видео.",
+    icon: '<rect x="3" y="7" width="16" height="10" rx="2"/><path d="M22 10.5v3M6.5 10v4M10 10v4M13.5 10v4"/>',
+    check: function (p) { return batteryScore(p) >= 4; },
+    score: batteryScore,
+    why: function (p) { return cap(accum(p)); }
+  },
+  study: {
+    color: "#1c68c4",
+    title: "Для учёбы и работы", rule: "Экран AMOLED или OLED и от 256 ГБ памяти.",
+    icon: '<path d="M12 6c-2-2-6-2-9-1v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zM12 6v14"/>',
+    check: function (p) { return (p.screen_type === "AMOLED" || p.screen_type === "OLED") && p.storage >= 256; },
+    score: studyScore,
+    why: function (p) { return "Яркий экран " + p.screen_type + " и " + p.storage + " ГБ под файлы"; }
+  },
+  parents: {
+    color: "#a85a12",
+    title: "Для родителей", rule: "Экран от 6,7 дюйма, аккумулятор от 6000 мА·ч, цена до 30 000 ₽.",
+    icon: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6"/><path d="M16 5a3.5 3.5 0 010 6.5M18 14.5c2.2.8 3.5 2.6 3.5 5.5"/>',
+    check: function (p) { return p.screen >= 6.7 && batteryScore(p) >= 4 && p.price <= 30000; },
+    score: batteryScore,
+    why: function (p) { return "Крупный экран " + num(p.screen) + " дюйма, " + accum(p); }
+  },
+  cheap: {
+    color: "#0c7b7b",
+    title: "Недорогие", rule: "Всё, что дешевле 20 000 ₽.",
+    icon: '<circle cx="12" cy="12" r="10"/><path d="M10 18V6h3.5a3.5 3.5 0 010 7H8M8 15.5h6"/>',
+    check: function (p) { return p.price <= 20000; },
+    score: totalScore,
+    why: function (p) { return "Экран " + num(p.screen) + " дюйма, " + accum(p); }
+  },
+  big: {
+    color: "#3b4a99",
+    title: "С большим экраном", rule: "Экран от 6,7 дюйма.",
+    icon: '<rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M10.5 18.5h3"/>',
+    check: function (p) { return p.screen >= 6.7; },
+    score: totalScore,
+    why: function (p) { return "Экран " + num(p.screen) + " дюйма, удобно смотреть видео"; }
+  },
+  small: {
+    color: "#98407f",
+    title: "Небольшие", rule: "Экран меньше 6,5 дюйма.",
+    icon: '<rect x="7.5" y="7" width="9" height="15" rx="2"/><path d="M11 19h2"/>',
+    check: function (p) { return p.screen < 6.5; },
+    score: totalScore,
+    why: function (p) { return "Экран " + num(p.screen) + " дюйма, телефон небольшой"; }
+  }
+};
+
+var current = null;
+var $ = function (id) { return document.getElementById(id); };
+
+// рисунок телефона: чем больше экран, тем выше рисунок
+var BRANDS = { Apple: "#56617a", Samsung: "#3560c0", Xiaomi: "#d8661f", POCO: "#b98a00", realme: "#0d8f86", TECNO: "#2b8a3e", HONOR: "#6d4fc4" };
+var drawn = 0;
+
+function picture(p) {
+  var brand = p.name.split(" ")[0];
+  var h = Math.round(p.screen * 25), w = Math.round(h * 0.48), mid = w / 2 + 2;
+  var id = "screen" + (++drawn);
+  return '<svg width="' + (w + 6) + '" height="' + (h + 4) + '" role="img" aria-label="' + brand + ', экран ' + num(p.screen) + ' дюйма">' +
+    '<rect x="' + (w + 1) + '" y="' + h * 0.24 + '" width="4" height="30" rx="2" fill="#1b1d24"/>' +
+    '<rect x="2" y="2" width="' + w + '" height="' + h + '" rx="17" fill="#1b1d24"/>' +
+    '<clipPath id="' + id + '"><rect x="6" y="6" width="' + (w - 8) + '" height="' + (h - 8) + '" rx="13"/></clipPath>' +
+    '<g clip-path="url(#' + id + ')">' +
+    '<rect width="' + (w + 4) + '" height="' + (h + 4) + '" fill="' + BRANDS[brand] + '"/>' +
+    '<circle cx="' + w + '" cy="' + h * 0.18 + '" r="' + w * 0.6 + '" fill="#fff" opacity=".16"/>' +
+    '<circle cx="0" cy="' + h * 0.92 + '" r="' + w * 0.85 + '" fill="#000" opacity=".16"/></g>' +
+    '<circle cx="' + mid + '" cy="15" r="3.5" fill="#1b1d24"/>' +
+    '<g fill="#fff" text-anchor="middle" style="font-family:var(--font)">' +
+    '<text x="' + mid + '" y="' + h * 0.45 + '" font-size="21" font-weight="800">' + num(p.screen) + '″</text>' +
+    '<text x="' + mid + '" y="' + (h * 0.45 + 19) + '" font-size="12" font-weight="500">' + brand + '</text></g></svg>';
+}
+
+function spec(value, label) { return "<div><b>" + value + "</b><span>" + label + "</span></div>"; }
+
+function card(p) {
+  var task = TASKS[current];
+  var brand = p.name.split(" ")[0];
+  var badge = task && p.place <= 3 ? '<div class="badge" style="--b:' + task.color + '">Лучший выбор №' + p.place + '</div>' : "";
+  return '<article class="card">' +
+    '<div class="pic" style="--c:' + BRANDS[brand] + '">' + badge + picture(p) + '</div>' +
+    '<div class="body">' +
+    '<h3>' + p.name + '</h3><div class="memory">' + (p.ram ? p.ram + "/" : "") + p.storage + ' ГБ</div>' +
+    '<div class="specs">' + spec(num(p.screen) + "″", "экран") +
+      (p.battery === null ? spec(p.video_hours + " ч", "видео") : spec(p.battery, "мА·ч")) +
+      spec(p.camera_mp + " Мп", "камера") + '</div>' +
+    (task ? '<p class="why">' + task.why(p) + '</p>' : "") +
+    '<div class="price">' + rub(p.price) + '</div>' +
+    '<div class="shop">' + p.shop + ', ' + p.price_date + (p.shop === "BigGeek" ? ", глобальная версия" : "") + '</div>' +
+    '<details><summary>Подробнее</summary><dl>' +
+    '<dt>Процессор</dt><dd>' + p.chip + '</dd>' +
+    '<dt>Экран</dt><dd>' + num(p.screen) + '″ ' + p.screen_type + ', ' + p.hz + ' Гц</dd>' +
+    '<dt>Камера</dt><dd>' + p.camera_mp + ' Мп, стабилизация ' + (p.ois ? "есть" : "нет") + '</dd>' +
+    '<dt>Ссылки</dt><dd><a href="' + p.price_url + '" target="_blank" rel="noopener">источник цены</a><br>' +
+    '<a href="' + p.spec_url + '" target="_blank" rel="noopener">все характеристики</a></dd>' +
+    '</dl></details></div></article>';
+}
+
+var filter = { budget: 0, os: "any" };
+
+function show() {
+  var task = TASKS[current];
+  var budget = filter.budget, os = filter.os, sort = $("sort").value;
+
+  var list = PHONES.filter(function (p) {
+    return (!task || task.check(p)) && (!budget || p.price <= budget) && (os === "any" || p.os === os);
+  });
+
+  var score = task ? task.score : totalScore;
+  list.sort(function (a, b) {
+    return score(b) - score(a) || totalScore(b) - totalScore(a) || a.price - b.price;
+  });
+  list.forEach(function (p, i) { p.place = i + 1; });
+  if (sort === "cheap") list.sort(function (a, b) { return a.price - b.price; });
+  if (sort === "expensive") list.sort(function (a, b) { return b.price - a.price; });
+
+  $("title").textContent = task ? task.title : "Все телефоны";
+  $("rule").textContent = task ? task.rule : "Выберите задачу выше, чтобы оставить только подходящие.";
+  $("count").textContent = "Найдено: " + plural(list.length);
+  $("cards").innerHTML = list.map(card).join("") ||
+    '<div class="empty">Ничего не нашлось. Выберите цену побольше или систему «Все».</div>';
+
+  document.querySelectorAll(".task").forEach(function (b) {
+    b.setAttribute("aria-pressed", b.dataset.key === current);
+  });
+  ["budget", "os"].forEach(function (name) {
+    $(name).querySelectorAll("button").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.dataset.value === String(filter[name]));
+    });
+  });
+}
+
+$("tasks").innerHTML = Object.keys(TASKS).map(function (key) {
+  var t = TASKS[key];
+  return '<button type="button" class="task" data-key="' + key + '" style="--c:' + t.color + '">' +
+    '<span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">' + t.icon + '</svg></span>' +
+    '<b>' + t.title + '</b><small>' + plural(PHONES.filter(t.check).length) + '</small></button>';
+}).join("");
+
+// три телефона в шапке
+$("fan").innerHTML = ["POCO X8", "Samsung Galaxy S26 Ultra", "HONOR Magic8 Pro"].map(function (name) {
+  return picture(PHONES.filter(function (p) { return p.name === name; })[0]);
+}).join("");
+
+// задача записывается в адрес, чтобы работала кнопка «назад»
+function fromAddress() {
+  var key = location.hash.slice(1);
+  current = TASKS.hasOwnProperty(key) ? key : null;
+  show();
+}
+function choose(key) {
+  current = key;
+  try { location.hash = key || "all"; } catch (e) {}
+  show();
+}
+
+$("tasks").addEventListener("click", function (e) {
+  var button = e.target.closest(".task");
+  if (!button) return;
+  var key = button.dataset.key;
+  choose(key === current ? null : key);
+  if (current) $("title").scrollIntoView({ behavior: "smooth" });
+});
+$("sort").addEventListener("change", show);
+["budget", "os"].forEach(function (name) {
+  $(name).addEventListener("click", function (e) {
+    var button = e.target.closest("button");
+    if (!button) return;
+    filter[name] = name === "budget" ? Number(button.dataset.value) : button.dataset.value;
+    show();
+  });
+});
+$("home").addEventListener("click", function () {
+  filter.budget = 0; filter.os = "any"; $("sort").value = "best";
+  choose(null); window.scrollTo(0, 0);
+});
+$("toTasks").addEventListener("click", function () { $("tasks").scrollIntoView({ behavior: "smooth", block: "center" }); });
+$("toAbout").addEventListener("click", function () { $("about").scrollIntoView({ behavior: "smooth" }); });
+window.addEventListener("hashchange", fromAddress);
+fromAddress();
+</script>
+</body>
+</html>
